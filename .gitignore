@@ -1,6 +1,7 @@
 # Ignore generated database and raw cached files
 word-graph.db
-
+r.html
+words.txt
 # Python bytecode and virtual environments
 __pycache__/
 *.py[cod]
