@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>2D Word Graph UI</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #101014;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    #info-card {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      background: rgba(20, 20, 30, 0.85);
+      color: #fff;
+      padding: 15px 20px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      backdrop-filter: blur(5px);
+      pointer-events: none;
+      min-width: 180px;
+    }
+    #info-card h2 { margin: 0 0 5px 0; font-size: 20px; color: #00adb5; }
+    #info-card p { margin: 0; font-size: 13px; color: #aaa; }
+  </style>
+  <!-- Load 2D Force-Graph engine -->
+  <script src="//unpkg.com/force-graph"></script>
+</head>
+<body>
+
+  <div id="info-card">
+    <h2 id="selected-word">Hover over a node</h2>
+    <p id="neighbor-count">4-Letter Word Graph (2D Canvas)</p>
+  </div>
+
+  <div id="2d-graph"></div>
+
+  <script>
+    fetch('/api/graph')
+      .then(res => res.json())
+      .then(data => {
+        const elem = document.getElementById('2d-graph');
+
+        const Graph = ForceGraph()(elem)
+          .graphData(data)
+          .nodeId('id')
+          .nodeLabel('label')
+          .nodeColor(() => '#00adb5')
+          .nodeRelSize(4)
+          .linkWidth(0.5)
+          .linkColor(() => 'rgba(255, 255, 255, 0.12)')
+          .backgroundColor('#101014')
+
+          // Render custom glowing nodes & text on zoom
+          .nodeCanvasObject((node, ctx, globalScale) => {
+            const label = node.label;
+            const fontSize = 12 / globalScale;
+
+            // Draw Node Circle
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, 3, 0, 2 * Math.PI, false);
+            ctx.fillStyle = '#00adb5';
+            ctx.fill();
+
+            // Only render text label when zoomed in enough to prevent clutter
+            if (globalScale > 1.8) {
+              ctx.font = `${fontSize}px Sans-Serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+              ctx.fillText(label, node.x, node.y + 6);
+            }
+          })
+
+          // Hover behavior
+          .onNodeHover(node => {
+            if (node) {
+              document.getElementById('selected-word').innerText = node.label;
+              document.getElementById('neighbor-count').innerText = `Node ID: ${node.id}`;
+            }
+          })
+
+          // Org-roam UI click-to-center transition
+          .onNodeClick(node => {
+            Graph.centerAt(node.x, node.y, 1000);
+            Graph.zoom(3, 1000);
+          });
+      });
+  </script>
+</body>
+</html>

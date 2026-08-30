@@ -1,0 +1,9 @@
+# Ignore generated database and raw cached files
+word-graph.db
+
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
